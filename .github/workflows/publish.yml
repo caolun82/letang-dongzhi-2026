@@ -1,0 +1,28 @@
+name: Publish invitation
+on: workflow_dispatch
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare invitation
+        env:
+          INVITATION_KEY: ${{ secrets.INVITATION_KEY }}
+        run: |
+          mkdir public
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 150000 -pass env:INVITATION_KEY -in invitation.enc -out public/index.html
+          test -s public/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Publish page
+        id: publish
+        uses: actions/deploy-pages@v4
