@@ -17,7 +17,7 @@ jobs:
           INVITATION_KEY: ${{ secrets.INVITATION_KEY }}
         run: |
           mkdir public
-          openssl enc -d -aes-256-cbc -pbkdf2 -iter 150000 -pass env:INVITATION_KEY -in invitation.enc -out public/index.html
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 150000 -pass env:INVITATION_KEY -in invitation.enc | tar -xz -C public
           test -s public/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
